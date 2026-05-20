@@ -1,0 +1,77 @@
+ChurnZero 26 Hackathon - Project Implementation Plan
+
+OVERVIEW
+This document outlines the full end-to-end implementation plan for the banking customer churn prediction solution developed for the ChurnZero 26 hackathon.
+
+WHAT THIS PROJECT WILL DO
+Banks lose 15-25% of their customer base annually to churn, directly impacting deposits, cross-sell revenue, and lifetime value. This project solves that problem by:
+1. Automatically identifying high-value customers who are at imminent risk of leaving the bank.
+2. Explaining the exact, personalized reasons why each individual customer is unhappy or likely to defect.
+3. Calculating the optimal time to intervene before the customer has made the final decision to leave.
+4. Recommending a specific, targeted business action (e.g., a fee waiver, a premium product offer, or a call from a Relationship Manager) to save the customer.
+5. Providing an interactive, user-friendly Streamlit dashboard so banking executives and customer success agents can execute these retention strategies daily.
+
+HOW IT WILL DO IT (THE TECHNICAL APPROACH)
+Instead of relying on basic rules or simple predictive models, this project uses an advanced, 3-tier Artificial Intelligence architecture:
+- Tier 1 (Classification): We ingest raw customer data (demographics, balance, activity) and engineer 50+ advanced financial indicators. We then use a "Stacked Ensemble" of state-of-the-art machine learning models (XGBoost, LightGBM, CatBoost) to detect complex defection patterns.
+- Tier 2 (Survival Analysis): We apply Kaplan-Meier curves and Cox Proportional Hazards to predict the exact month a customer is most vulnerable to leaving.
+- Tier 3 (Uplift Modeling): We use logic to segment customers based on "Persuadability," ensuring marketing budgets are only spent on customers whose minds can actually be changed.
+- Explainability Layer: We use SHAP (SHapley Additive exPlanations) algorithms to break open the "black box" of the AI, providing transparent, human-readable reasons for every prediction.
+
+WHY THIS SOLUTION STANDS OUT (OUR COMPETITIVE ADVANTAGE)
+Most hackathon projects stop at a basic machine learning model (e.g., Random Forest) that outputs a generic 0 to 1 probability, which is not actionable for a business team. Our solution stands out because:
+1. Business-First ROI Optimization: We abandoned the standard 50% accuracy threshold metric. Instead, we use a custom Expected Financial Value formula that adjusts the model threshold to maximize actual net profit based on Customer Lifetime Value (CLV). 
+2. The "Persuadability" Quadrant: We don't just predict if someone will leave; we predict if they can be SAVED. By applying Uplift Modeling, we prevent banks from wasting retention marketing budgets on "Lost Causes" or "Sleeping Dogs."
+3. Preemptive Timing via Survival Analysis: We answer WHEN they will leave. Finding the exact drop-off milestone (e.g., the "6-month cliff") allows the bank to act before the customer has even made the decision to churn.
+4. End-to-End Operationalization: We aren't just submitting a Jupyter Notebook. We built a fully interactive, production-ready Streamlit software application that a Relationship Manager could start using tomorrow morning to generate daily targeted call-sheets.
+
+THE P4 STRATEGY FRAMEWORK
+1. PREDICT: Identify who will churn using a stacked ensemble of tree-based models.
+2. PRIORITIZE: Determine when and how valuable they are using Survival Analysis.
+3. PRESCRIBE: Recommend what action to take using SHAP explainability.
+4. PROFIT: Optimize for ROI by adjusting classification thresholds based on Expected Financial Value.
+
+PHASE 1: DATA PIPELINE & FEATURE ENGINEERING
+- Location: src/data_loader.py, src/feature_engineer.py
+- Task: Load raw train/test banking data (or generate synthetic data for demo purposes).
+- Engineering: Create 50+ advanced features including:
+  - Behavioral Ratios (Balance-to-Salary, Product-per-Tenure)
+  - Interaction Features (Age * IsActiveMember)
+  - Target/WoE Encoding for high-cardinality categorical variables (Geography, Gender).
+
+PHASE 2: PREDICTIVE MODELING (TIER 1)
+- Location: src/models.py, src/ensemble.py
+- Task: Train XGBoost, LightGBM, and CatBoost models.
+- Hyperparameter Tuning: Use Optuna (Bayesian optimization) with Stratified 5-Fold CV.
+- Stacking: Combine the 3 base models using a calibrated Logistic Regression meta-learner to prevent data leakage and generate robust probabilities.
+
+PHASE 3: SURVIVAL & UPLIFT MODELING (TIERS 2 & 3)
+- Location: src/survival.py, src/uplift.py
+- Task: Build Kaplan-Meier curves and Cox Proportional Hazards models to find exact "Time-To-Event" defection milestones (e.g. the 6-month cliff).
+- Persuadability: Segment customers into 4 quadrants (Persuadables, Sure Things, Lost Causes, Sleeping Dogs) so retention marketing budget is only spent on those whose behavior can be changed.
+
+PHASE 4: EXPLAINABILITY & ROI OPTIMIZATION
+- Location: src/explainer.py, src/utils.py
+- Task: Generate SHAP (SHapley Additive exPlanations) summary plots (global) and waterfall plots (local) so bank agents know exactly why a specific customer is leaving.
+- Threshold Tuning: Optimize the final decision threshold (e.g., 0.35 instead of 0.5) to maximize expected profit based on average Customer Lifetime Value (CLV).
+
+PHASE 5: THE STREAMLIT DASHBOARD
+- Location: app/dashboard.py
+- Task: Deploy a comprehensive Streamlit app with 5 functional tabs:
+  1. Overview (Real-time KPIs)
+  2. Customer Explorer (Live SHAP Waterfall & Action Recommendations)
+  3. Analytics (Demographic vs. Churn rates)
+  4. Profit Simulator (ROI tuning based on budget constraints)
+  5. Action Center (Downloadable CSV lists of targeted customers)
+
+PHASE 6: FINAL DELIVERABLES & EXECUTION
+- Location: presentation/ChurnZero26.pptx, outputs/predictions.csv, run_pipeline.py
+- Task 1: Generate predictions.csv by executing run_pipeline.py on the final hackathon dataset.
+- Task 2: Submit the 20-slide PowerPoint business presentation outlining the strategy.
+- Task 3: Provide the GitHub link containing this entirely reproducible, modular codebase.
+
+ROADMAP (SCALING TO PRODUCTION)
+- Month 1-2: Shadow Deployment. Run the model passively alongside existing systems to validate real-world AUC and calibrate CLV estimates.
+- Month 3-4: Controlled A/B Testing. Route 20% of at-risk customers through the AI Retention Playbook vs the control group to prove ROI.
+- Month 5-6: Advanced Streamlit Deployment. Scale the existing dashboard into a robust internal web application for Customer Success teams.
+- Continuous: Utilize automated Python retraining scripts to update the model quarterly, preventing concept drift.
